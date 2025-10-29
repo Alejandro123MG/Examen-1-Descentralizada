@@ -94,7 +94,7 @@ async function addProduct(name, price, account) {
 }
 
 async function buyProduct(productId, price, account) {
- 
+
     const priceInWei = ethers.utils.parseEther(price.toString());
 
     const wallet = getWallet(account);
@@ -102,6 +102,21 @@ async function buyProduct(productId, price, account) {
     const walletContract = new ethers.Contract(WALLET_CONTRACT, contract.abi, wallet);
 
     const tx = await walletContract.buyProduct(productId, {
+        value: priceInWei
+    });
+
+    const receipt = await tx.wait();
+    return receipt;
+}
+
+async function buyMultipleProducts(productIds, totalPrice, account) {
+    const priceInWei = ethers.utils.parseEther(totalPrice.toString());
+
+    const wallet = getWallet(account);
+
+    const walletContract = new ethers.Contract(WALLET_CONTRACT, contract.abi, wallet);
+
+    const tx = await walletContract.buyMultipleProducts(productIds, {
         value: priceInWei
     });
 
@@ -148,6 +163,7 @@ getTransactions,
 getTransactionApprovals,
 addProduct,
 buyProduct,
+buyMultipleProducts,
 disableProduct,
 getAllProducts,
 getProduct

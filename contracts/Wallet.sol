@@ -214,6 +214,27 @@ contract MultiSignPaymentWallet {
         emit ProductPurchased(_productId, msg.sender, product.price);
     }
 
+    function buyMultipleProducts(uint[] memory _productIds) external payable nonReentrant {
+        require(_productIds.length > 0, "Debe comprar al menos un producto");
+
+        uint totalCost = 0;
+
+        for (uint i = 0; i < _productIds.length; i++) {
+            Product storage product = products[_productIds[i]];
+            require(product.active, "Producto no disponible");
+            totalCost += product.price;
+        }
+
+        require(msg.value == totalCost, "Monto incorrecto");
+
+        emit Deposit(msg.sender, msg.value);
+
+        for (uint i = 0; i < _productIds.length; i++) {
+            purchases[msg.sender].push(_productIds[i]);
+            emit ProductPurchased(_productIds[i], msg.sender, products[_productIds[i]].price);
+        }
+    }
+
     function disableProduct(uint _productId) external onlyOwner {
         products[_productId].active = false;
     }

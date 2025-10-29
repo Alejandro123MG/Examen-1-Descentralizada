@@ -135,6 +135,36 @@ router.post('/products/:productId/buy', async (req, res) => {
     }
 });
 
+router.post('/products/buy-multiple', async (req, res) => {
+    try {
+        const { productIds, totalPrice, account } = req.body;
+
+        if (!productIds || !Array.isArray(productIds) || productIds.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'productIds array is required and must contain at least one product'
+            });
+        }
+
+        if (!totalPrice) {
+            return res.status(400).json({
+                success: false,
+                message: 'totalPrice is required'
+            });
+        }
+
+        const receipt = await walletController.buyMultipleProducts(productIds, totalPrice, account);
+        res.json({
+            success: true,
+            message: `Successfully purchased ${productIds.length} products`,
+            receipt
+        });
+    } catch (error) {
+        console.error('Buy multiple products error:', error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
 router.post('/products/:productId/disable', async (req, res) => {
     try {
         const { productId } = req.params;
